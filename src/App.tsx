@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Volume2, VolumeX } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 
 export default function App() {
   const [stage, setStage] = useState(0); // 0: Names, 1: Envelope Arrival, 2: Opening/Open
@@ -324,6 +325,7 @@ export default function App() {
           font-family: 'Playfair Display', serif;
         }
       `}} />
+      <Analytics />
     </div>
   );
 }
