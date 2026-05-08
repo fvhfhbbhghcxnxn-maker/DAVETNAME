@@ -1,6 +1,41 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Heart, Volume2, VolumeX } from 'lucide-react';
+import { Heart, Volume2, VolumeX, Music } from 'lucide-react';
+
+// Floating Music Notes Component
+const FloatingNotes = () => {
+  const notes = ['♪', '♫', '♬', '♩'];
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[80] overflow-hidden">
+      {[...Array(10)].map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ 
+            opacity: 0, 
+            y: '110vh', 
+            x: `${Math.random() * 100}vw`,
+            rotate: 0 
+          }}
+          animate={{ 
+            opacity: [0, 0.5, 0], 
+            y: '-10vh',
+            rotate: 360,
+            x: `${(Math.random() * 100) + (Math.random() * 20 - 10)}vw`
+          }}
+          transition={{ 
+            duration: 5 + Math.random() * 5, 
+            repeat: Infinity, 
+            delay: Math.random() * 5,
+            ease: "linear"
+          }}
+          className="absolute text-[#d4af37]/40 text-2xl font-serif"
+        >
+          {notes[i % notes.length]}
+        </motion.div>
+      ))}
+    </div>
+  );
+};
 
 export default function App() {
   const [stage, setStage] = useState(0); // 0: Names, 1: Envelope Arrival, 2: Opening/Open
@@ -39,9 +74,6 @@ export default function App() {
 
   // Handling SFX (Ambient is now handled by Vocaroo iframe for reliability)
   const toggleOpen = () => {
-    // Səsin brauzer tərəfindən bloklanmaması üçün istifadəçi klikləyən kimi səsi aktivləşdiririk
-    if (isMuted) setIsMuted(false);
-
     if (!isOpen) {
       setIsOpen(true);
       if (!isMuted) {
@@ -58,6 +90,14 @@ export default function App() {
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden font-serif bg-black text-white">
       
+      {/* Static Guest Label */}
+      <div className="fixed top-6 left-6 z-[100] flex items-center gap-3 px-5 py-2.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 shadow-2xl">
+        <div className="w-2 h-2 rounded-full bg-[#d4af37] animate-pulse" />
+        <span className="text-xs tracking-[3px] uppercase font-bold text-white/90">
+          GELENLER : 300+
+        </span>
+      </div>
+
       {/* Hidden Vocaroo Player - Controlled by isMuted state */}
       {!isMuted && (
         <div className="fixed opacity-0 pointer-events-none">
@@ -71,15 +111,33 @@ export default function App() {
         </div>
       )}
 
+      {/* Music Note Effects */}
+      {!isMuted && <FloatingNotes />}
+
       {/* Sound Toggle Button */}
       <motion.button 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
         onClick={() => setIsMuted(!isMuted)}
-        className="fixed top-6 right-6 z-[100] p-4 bg-white/10 backdrop-blur-xl rounded-full border border-white/30 hover:bg-white/30 transition-all text-white shadow-2xl"
+        className="fixed top-6 right-6 z-[110] p-4 bg-black/40 backdrop-blur-xl rounded-full border border-white/20 hover:border-[#d4af37]/50 transition-all text-white shadow-[0_0_20px_rgba(0,0,0,0.5)] group"
         title={isMuted ? "Səsi Aç" : "Səsi Bağla"}
       >
-        {isMuted ? <VolumeX size={24} /> : <Volume2 size={24} className="animate-pulse" />}
+        <div className="relative">
+          {isMuted ? (
+            <VolumeX size={24} className="text-gray-400" />
+          ) : (
+            <>
+              <Volume2 size={24} className="text-[#d4af37] animate-pulse" />
+              <motion.div 
+                animate={{ scale: [1, 1.5], opacity: [0.5, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+                className="absolute inset-0 bg-[#d4af37] rounded-full -z-10"
+              />
+            </>
+          )}
+        </div>
       </motion.button>
       {/* BACKGROUND 1: Initial backdrop */}
       <AnimatePresence>
